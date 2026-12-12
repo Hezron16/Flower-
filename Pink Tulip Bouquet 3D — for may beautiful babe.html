@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pink Tulip Bouquet 3D — for may beautiful babe</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --text-main: #fff5f8;
+      --text-muted: rgba(255, 224, 236, 0.78);
+      --glass-bg: rgba(34, 16, 28, 0.52);
+      --glass-border: rgba(255, 186, 212, 0.28);
+      --accent: #ff6fa1;
+      --accent-hover: #ff8cb5;
+      --glow: rgba(255, 130, 178, 0.55);
+      --shadow: 0 16px 40px rgba(18, 6, 16, 0.45);
+    }
+
+    body[data-theme="dawn"] {
+      --text-main: #4a1e30;
+      --text-muted: rgba(96, 44, 66, 0.78);
+      --glass-bg: rgba(255, 246, 249, 0.68);
+      --glass-border: rgba(217, 91, 130, 0.26);
+      --accent: #d94e7e;
+      --accent-hover: #bf3968;
+      --glow: rgba(235, 110, 155, 0.35);
+      --shadow: 0 14px 36px rgba(112, 42, 70, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a0c18;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .dedication {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+      width: max-content;
+      max-width: calc(100vw - 28px);
+      padding: 10px 26px 12px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .dedication-title {
+      font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.35rem, 3.2vw, 2.05rem);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+      color: var(--text-main);
+      text-shadow: 0 2px 18px var(--glow);
+    }
+
+    .dedication-sub {
+      margin-top: 3px;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 12px;
+      padding: 10px 18px;
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      z-index: 10;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .control-group label {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      letter-spacing: 0.03em;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 74px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 148, 188, 0.28);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      cursor: pointer;
+    }
+
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: var(--glass-border);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    body[data-theme="dawn"] .btn {
+      background: rgba(255, 255, 255, 0.52);
+    }
+
+    .btn:hover {
+      background: rgba(255, 111, 161, 0.24);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .toast {
+      position: fixed;
+      top: 94px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 20;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .controls {
+        border-radius: 20px;
+        gap: 8px 10px;
+        padding: 9px 12px;
+        bottom: 12px;
+      }
+      .divider {
+        display: none;
+      }
+      .dedication {
+        top: 12px;
+        padding: 8px 18px 9px;
+      }
+      .dedication-sub {
+        display: none;
+      }
+      input[type="range"] {
+        width: 62px;
+      }
+    }
+  </style>
+</head>
+<body data-theme="sunset">
+  <div class="stage">
+    <header class="dedication">
+      <div class="dedication-title">for may beautiful babe</div>
+      <div class="dedication-sub">Drag to orbit 3D · Tap bouquet for magic petals</div>
+    </header>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <canvas id="bouquetCanvas" aria-label="Interactive 3D bouquet of pink tulips in Three.js"></canvas>
+
+    <div class="controls" role="toolbar" aria-label="3D bouquet controls">
+      <div class="control-group">
+        <label for="bloomSlider">Bloom</label>
+        <input id="bloomSlider" type="range" min="0" max="100" value="65" aria-label="Tulip bloom openness" />
+      </div>
+
+      <div class="control-group">
+        <label for="breezeSlider">Breeze</label>
+        <input id="breezeSlider" type="range" min="0" max="100" value="45" aria-label="Breeze strength" />
+      </div>
+
+      <div class="divider"></div>
+
+      <button id="spinBtn" class="btn" type="button">Spin: On</button>
+      <button id="themeBtn" class="btn" type="button">Mood: Rose Dusk</button>
+      <button id="petalBtn" class="btn" type="button">Shower Petals</button>
+      <button id="saveBtn" class="btn btn-primary" type="button">Save PNG</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("bouquetCanvas");
+      const bloomSlider = document.getElementById("bloomSlider");
+      const breezeSlider = document.getElementById("breezeSlider");
+      const spinBtn = document.getElementById("spinBtn");
+      const themeBtn = document.getElementById("themeBtn");
+      const petalBtn = document.getElementById("petalBtn");
+      const saveBtn = document.getElementById("saveBtn");
+      const toastEl = document.getElementById("toast");
+
+      const THEMES = [
+        {
+          id: "sunset",
+          label: "Rose Dusk",
+          topColor: new THREE.Color("#14081d"),
+          midColor: new THREE.Color("#491c42"),
+          horizonColor: new THREE.Color("#d96b8e"),
+          bottomColor: new THREE.Color("#1b0c1c"),
+          keyColor: 0xffe4d6,
+          keyIntensity: 1.55,
+          rimColor: 0xff7eb3,
+          rimIntensity: 1.45,
+          fillColor: 0xb68cff,
+          fillIntensity: 0.72,
+          hemiSky: 0xffd1e6,
+          hemiGround: 0x2e1528,
+          bokehA: new THREE.Color("#ff9ec4"),
+          bokehB: new THREE.Color("#ffdca8"),
+          fogColor: 0x2a1126
+        },
+        {
+          id: "moonlight",
+          label: "Starlit Velvet",
+          topColor: new THREE.Color("#070816"),
+          midColor: new THREE.Color("#18163a"),
+          horizonColor: new THREE.Color("#6a356e"),
+          bottomColor: new THREE.Color("#090814"),
+          keyColor: 0xe6e8ff,
+          keyIntensity: 1.4,
+          rimColor: 0xff66a8,
+          rimIntensity: 1.75,
+          fillColor: 0x6ba6ff,
+          fillIntensity: 0.75,
+          hemiSky: 0xc2c8ff,
+          hemiGround: 0x160f24,
+          bokehA: new THREE.Color("#ffa6d0"),
+          bokehB: new THREE.Color("#9ec5ff"),
+          fogColor: 0x110e24
+        },
+        {
+          id: "dawn",
+          label: "Blush Morning",
+          topColor: new THREE.Color("#fff5f8"),
+          midColor: new THREE.Color("#ffdce8"),
+          horizonColor: new THREE.Color("#fff0e2"),
+          bottomColor: new THREE.Color("#f3d2de"),
+          keyColor: 0xfff8f0,
+          keyIntensity: 1.45,
+          rimColor: 0xff8bb7,
+          rimIntensity: 1.15,
+          fillColor: 0xffe3ef,
+          fillIntensity: 0.9,
+          hemiSky: 0xffffff,
+          hemiGround: 0xe8bfd0,
+          bokehA: new THREE.Color("#ff8db8"),
+          bokehB: new THREE.Color("#ffe5b4"),
+          fogColor: 0xfbe2ec
+        }
+      ];
+
+      const state = {
+        bloom: 0.65,
+        breeze: 0.45,
+        autoSpin: true,
+        themeIndex: 0,
+        rustle: 0,
+        time: 0,
+        targetYaw: 0.12,
+        targetPitch: 0.14,
+        yaw: 0.12,
+        pitch: 0.14,
+        distance: 11.4,
+        targetDistance: 11.4,
+        dragging: false,
+        pointerMoved: false,
+        lastX: 0,
+        lastY: 0,
+        toastTimer: null
+      };
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 1900);
+      }
+
+      // Scene & Renderer
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(THEMES[0].fogColor, 0.022);
+
+      const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 140);
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: false,
+        preserveDrawingBuffer: true
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.14;
+
+      // 1. Dreamy Romantic Sky Dome Shader Background
+      const skyUniforms = {
+        uTop: { value: THEMES[0].topColor.clone() },
+        uMid: { value: THEMES[0].midColor.clone() },
+        uHorizon: { value: THEMES[0].horizonColor.clone() },
+        uBottom: { value: THEMES[0].bottomColor.clone() },
+        uTime: { value: 0 }
+      };
+
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: skyUniforms,
+        vertexShader: `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uTop;
+          uniform vec3 uMid;
+          uniform vec3 uHorizon;
+          uniform vec3 uBottom;
+          uniform float uTime;
+          varying vec3 vWorldPos;
+
+          void main() {
+            vec3 dir = normalize(vWorldPos);
+            float h = dir.y;
+            vec3 col = mix(uBottom, uHorizon, smoothstep(-0.45, -0.02, h));
+            col = mix(col, uMid, smoothstep(-0.02, 0.28, h));
+            col = mix(col, uTop, smoothstep(0.28, 0.85, h));
+
+            // Soft luminous sunset / aura glow behind the bouquet
+            float glowDir = max(0.0, dot(dir, normalize(vec3(0.0, 0.08, -1.0))));
+            float halo = pow(glowDir, 4.0) * 0.26;
+            float shimmer = 0.03 * sin(dir.x * 6.0 + uTime * 0.4) * cos(dir.y * 5.0 - uTime * 0.3);
+            col += uHorizon * (halo + max(0.0, shimmer));
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      const skyDome = new THREE.Mesh(new THREE.SphereGeometry(65, 32, 24), skyMat);
+      scene.add(skyDome);
+
+      // 2. Cinematic 3-Point Botanical Lighting
+      const hemiLight = new THREE.HemisphereLight(THEMES[0].hemiSky, THEMES[0].hemiGround, 0.85);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(THEMES[0].keyColor, THEMES[0].keyIntensity);
+      keyLight.position.set(6, 10, 8);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(THEMES[0].rimColor, THEMES[0].rimIntensity);
+      rimLight.position.set(-7, 6, -8);
+      scene.add(rimLight);
+
+      const fillLight = new THREE.DirectionalLight(THEMES[0].fillColor, THEMES[0].fillIntensity);
+      fillLight.position.set(-6, -2, 6);
+      scene.add(fillLight);
+
+      const heartLight = new THREE.PointLight(0xff9ac2, 0.9, 14);
+      heartLight.position.set(0, 1.5, 2.2);
+      scene.add(heartLight);
+
+      // Soft magical glowing halo ring floating beneath the bouquet
+      const auraRingGeo = new THREE.RingGeometry(0.1, 3.6, 64);
+      const auraRingMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        uniforms: {
+          uColor: { value: new THREE.Color("#ff8ab8") },
+          uTime: { value: 0 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uTime;
+          varying vec2 vUv;
+          void main() {
+            float d = length(vUv - 0.5) * 2.0;
+            float soft = exp(-d * d * 4.2) * (0.28 + 0.05 * sin(uTime * 1.6));
+            float ring = smoothstep(0.68, 0.72, d) * (1.0 - smoothstep(0.72, 0.78, d)) * 0.22;
+            gl_FragColor = vec4(uColor, soft + ring);
+          }
+        `
+      });
+      const auraPlane = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 7.2), auraRingMat);
+      auraPlane.rotation.x = -Math.PI / 2;
+      auraPlane.position.y = -3.85;
+      scene.add(auraPlane);
+
+      // 3. Procedural 3D Petal Geometry (cupped, curved botanical tulip petal with vertex color gradient)
+      function createTulipPetalGeometry(palette) {
+        const segU = 14;
+        const segV = 18;
+        const geo = new THREE.BufferGeometry();
+        const positions = [];
+        const colors = [];
+        const uvs = [];
+        const indices = [];
+
+        const cBase = new THREE.Color(palette.base);
+        const cMid = new THREE.Color(palette.mid);
+        const cTip = new THREE.Color(palette.tip);
+        const cRim = new THREE.Color(palette.rim);
+        const tmpColor = new THREE.Color();
+
+        for (let iv = 0; iv <= segV; iv++) {
+          const v = iv / segV; // 0 = base, 1 = tip
+          // Botanical tulip petal silhouette: narrow base, wide lush belly, gently pointed rounded tip
+          const widthProfile = Math.sin(Math.pow(v, 0.72) * Math.PI) * (0.48 + 0.14 * Math.sin(v * Math.PI));
+          const y = v * 1.38;
+          // Outward belly curve + gentle inward cup at the tip
+          const zCurve = Math.sin(v * Math.PI) * 0.28 - Math.pow(v, 2.8) * 0.08;
+
+          for (let iu = 0; iu <= segU; iu++) {
+            const u = iu / segU; // 0..1 across width
+            const s = (u - 0.5) * 2; // -1..1
+            const x = s * widthProfile;
+            // Deep transverse cupping so petals hug the tulip center
+            const cupDepth = (1 - s * s) * 0.19 * Math.sin(v * Math.PI * 0.95);
+            // Subtle longitudinal petal vein ridges
+            const veinRidge = Math.cos(s * Math.PI * 3.0) * 0.006 * Math.sin(v * Math.PI);
+            const z = zCurve + cupDepth + veinRidge;
+
+            positions.push(x, y, z);
+            uvs.push(u, v);
+
+            // Smooth botanical color gradient along petal length & subtle edge highlight
+            if (v < 0.42) {
+              tmpColor.copy(cBase).lerp(cMid, v / 0.42);
+            } else if (v < 0.88) {
+              tmpColor.copy(cMid).lerp(cTip, (v - 0.42) / 0.46);
+            } else {
+              tmpColor.copy(cTip).lerp(cRim, (v - 0.88) / 0.12);
+            }
+            // Slight luminous rim lightening along outer edges
+            const edgeLight = Math.pow(Math.abs(s), 2.4) * 0.14 * v;
+            tmpColor.lerp(cRim, edgeLight);
+            colors.push(tmpColor.r, tmpColor.g, tmpColor.b);
+          }
+        }
+
+        const stride = segU + 1;
+        for (let iv = 0; iv < segV; iv++) {
+          for (let iu = 0; iu < segU; iu++) {
+            const a = iv * stride + iu;
+            const b = a + 1;
+            const c = a + stride;
+            const d = c + 1;
+            indices.push(a, b, d, a, d, c);
+          }
+        }
+
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+        geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      // 4. Procedural 3D Arching Tulip Leaf Geometry
+      function createLeafGeometry(length, maxWidth, arch, twist, tone) {
+        const segU = 8;
+        const segV = 20;
+        const geo = new THREE.BufferGeometry();
+        const positions = [];
+        const colors = [];
+        const indices = [];
+
+        const cBot = new THREE.Color(tone[0]);
+        const cMid = new THREE.Color(tone[1]);
+        const cTip = new THREE.Color(tone[2]);
+        const tmp = new THREE.Color();
+
+        for (let iv = 0; iv <= segV; iv++) {
+          const v = iv / segV;
+          const w = Math.sin(Math.pow(v, 0.65) * Math.PI) * maxWidth;
+          const y = v * length;
+          const zArch = Math.pow(v, 1.85) * arch;
+          const angle = v * twist;
+          const ca = Math.cos(angle);
+          const sa = Math.sin(angle);
+
+          for (let iu = 0; iu <= segU; iu++) {
+            const s = (iu / segU - 0.5) * 2;
+            const lx = s * w;
+            // Characteristic tulip leaf V-channel fold down the center
+            const lz = Math.abs(s) * 0.14 * Math.sin(v * Math.PI);
+            const rx = lx * ca - lz * sa;
+            const rz = lx * sa + lz * ca + zArch;
+
+            positions.push(rx, y, rz);
+
+            if (v < 0.55) {
+              tmp.copy(cBot).lerp(cMid, v / 0.55);
+            } else {
+              tmp.copy(cMid).lerp(cTip, (v - 0.55) / 0.45);
+            }
+            // Subtle lighter central midrib
+            if (Math.abs(s) < 0.18) {
+              tmp.offsetHSL(0, -0.04, 0.05);
+            }
+            colors.push(tmp.r, tmp.g, tmp.b);
+          }
+        }
+
+        const stride = segU + 1;
+        for (let iv = 0; iv < segV; iv++) {
+          for (let iu = 0; iu < segU; iu++) {
+            const a = iv * stride + iu;
+            const b = a + 1;
+            const c = a + stride;
+            const d = c + 1;
+            indices.push(a, b, d, a, d, c);
+          }
+        }
+
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      // Rich Pink Tulip Varieties
+      const PALETTES = [
+        { base: "#9e1c4b", mid: "#e0467c", tip: "#ffa4c5", rim: "#ffe3ee", emissive: "#520d27" },
+        { base: "#c23267", mid: "#f56799", tip: "#ffc2d8", rim: "#fff0f5", emissive: "#601331" },
+        { base: "#d65280", mid: "#fb92b8", tip: "#ffe0ec", rim: "#ffffff", emissive: "#691d3b" },
+        { base: "#c93d64", mid: "#f87692", tip: "#ffc8d2", rim: "#fff2f4", emissive: "#5e152c" },
+        { base: "#df6b94", mid: "#fcb0cb", tip: "#fff1f6", rim: "#ffffff", emissive: "#6b223e" }
+      ];
+
+      const petalGeos = PALETTES.map((p) => createTulipPetalGeometry(p));
+      const petalMats = PALETTES.map((p) => new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.36,
+        metalness: 0.04,
+        emissive: new THREE.Color(p.emissive),
+        emissiveIntensity: 0.28,
+        side: THREE.DoubleSide
+      }));
+
+      const stemMat = new THREE.MeshStandardMaterial({
+        color: 0x3f7d57,
+        roughness: 0.52,
+        metalness: 0.04
+      });
+
+      const leafMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.44,
+        metalness: 0.05,
+        side: THREE.DoubleSide
+      });
+
+      // Master Bouquet Group
+      const bouquetGroup = new THREE.Group();
+      bouquetGroup.position.y = -0.35;
+      scene.add(bouquetGroup);
+
+      const TIE_Y = -1.25;
+      const animatedTulips = [];
+      const animatedLeaves = [];
+
+      // 5. Build 19 Lush 3D Pink Tulips arranged in a full dome (center + inner ring + outer ring)
+      const tulipConfigs = [
+        // Center crown tulip
+        { r: 0.0, theta: 0, h: 3.15, scale: 1.06, palIdx: 0, openBias: 0.1 },
+        // Inner ring (6 tulips)
+        ...Array.from({ length: 6 }, (_, i) => {
+          const theta = (i / 6) * Math.PI * 2 + 0.25;
+          return {
+            r: 0.96 + (i % 2) * 0.12,
+            theta,
+            h: 2.75 + (i % 2) * 0.18,
+            scale: 0.98 + (i % 3) * 0.04,
+            palIdx: (i + 1) % PALETTES.length,
+            openBias: (i % 2 === 0 ? 0.06 : -0.02)
+          };
+        }),
+        // Outer lush ring (12 tulips)
+        ...Array.from({ length: 12 }, (_, i) => {
+          const theta = (i / 12) * Math.PI * 2 + 0.1;
+          return {
+            r: 1.85 + (i % 3) * 0.14,
+            theta,
+            h: 2.05 + (i % 2) * 0.28,
+            scale: 0.9 + (i % 3) * 0.05,
+            palIdx: (i + 2) % PALETTES.length,
+            openBias: (i % 3 === 0 ? 0.08 : -0.05)
+          };
+        })
+      ];
+
+      const stamenGeo = new THREE.SphereGeometry(0.11, 10, 10);
+      const stamenMat = new THREE.MeshStandardMaterial({
+        color: 0xffe48f,
+        emissive: 0xffc857,
+        emissiveIntensity: 0.55,
+        roughness: 0.4
+      });
+
+      const calyxGeo = new THREE.CylinderGeometry(0.13, 0.07, 0.22, 10);
+      const calyxMat = new THREE.MeshStandardMaterial({
+        color: 0x5c9b70,
+        roughness: 0.5
+      });
+
+      tulipConfigs.forEach((cfg, idx) => {
+        const tx = Math.cos(cfg.theta) * cfg.r;
+        const tz = Math.sin(cfg.theta) * cfg.r;
+        const ty = cfg.h;
+
+        // Curved 3D stem from lower cut end through tie point up to flower head
+        const cutX = -Math.cos(cfg.theta) * (cfg.r * 0.22);
+        const cutZ = -Math.sin(cfg.theta) * (cfg.r * 0.22);
+        const tieX = Math.cos(cfg.theta) * (cfg.r * 0.07);
+        const tieZ = Math.sin(cfg.theta) * (cfg.r * 0.07);
+        const midX = tx * 0.56;
+        const midZ = tz * 0.56;
+        const midY = (TIE_Y + ty) * 0.52;
+
+        const stemCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(cutX, -3.15 - (idx % 3) * 0.12, cutZ),
+          new THREE.Vector3(tieX, TIE_Y, tieZ),
+          new THREE.Vector3(midX, midY, midZ),
+          new THREE.Vector3(tx, ty, tz)
+        ]);
+        const stemGeo = new THREE.TubeGeometry(stemCurve, 22, 0.048 * cfg.scale, 8, false);
+        const stemMesh = new THREE.Mesh(stemGeo, stemMat);
+        bouquetGroup.add(stemMesh);
+
+        // Tulip blossom head pivot
+        const headGroup = new THREE.Group();
+        headGroup.position.set(tx, ty, tz);
+
+        // Tilt outward organically along stem tangent
+        const tangent = stemCurve.getTangent(1).normalize();
+        const baseQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+        headGroup.quaternion.copy(baseQuat);
+        headGroup.scale.setScalar(cfg.scale);
+
+        // Calyx transition
+        const calyx = new THREE.Mesh(calyxGeo, calyxMat);
+        calyx.position.y = -0.06;
+        headGroup.add(calyx);
+
+        // Warm glowing golden heart inside cup
+        const heart = new THREE.Mesh(stamenGeo, stamenMat);
+        heart.position.y = 0.34;
+        heart.scale.set(1, 1.4, 1);
+        headGroup.add(heart);
+
+        // 6 overlapping 3D petals (3 inner + 3 outer offset by 60 deg)
+        const petals = [];
+        for (let ring = 0; ring < 2; ring++) {
+          for (let p = 0; p < 3; p++) {
+            const azimuth = (p / 3) * Math.PI * 2 + ring * (Math.PI / 3) + idx * 0.3;
+            const pivot = new THREE.Group();
+            pivot.rotation.y = azimuth;
+
+            const petalMesh = new THREE.Mesh(petalGeos[cfg.palIdx], petalMats[cfg.palIdx]);
+            if (ring === 0) {
+              petalMesh.scale.set(0.92, 0.96, 0.92);
+              petalMesh.position.z = 0.05;
+            } else {
+              petalMesh.scale.set(1.02, 1.0, 1.02);
+              petalMesh.position.z = 0.09;
+            }
+            pivot.add(petalMesh);
+            headGroup.add(pivot);
+            petals.push({ mesh: petalMesh, ring });
+          }
+        }
+
+        bouquetGroup.add(headGroup);
+        animatedTulips.push({
+          headGroup,
+          basePos: new THREE.Vector3(tx, ty, tz),
+          baseQuat,
+          petals,
+          openBias: cfg.openBias,
+          phase: idx * 0.72,
+          swayScale: 0.7 + cfg.r * 0.25
+        });
+      });
+
+      // 6. Broad Arching 3D Tulip Leaves around the bouquet
+      const leafTones = [
+        ["#214b34", "#3b7954", "#66aa7d"],
+        ["#2a5c40", "#498d64", "#7ac290"],
+        ["#1e442f", "#346e4b", "#599870"]
+      ];
+      for (let i = 0; i < 14; i++) {
+        const angle = (i / 14) * Math.PI * 2 + 0.18;
+        const isOuter = i % 2 === 0;
+        const geo = createLeafGeometry(
+          isOuter ? 3.55 : 3.15,
+          isOuter ? 0.44 : 0.36,
+          isOuter ? 1.55 : 1.05,
+          (i % 2 === 0 ? 1 : -1) * 0.35,
+          leafTones[i % leafTones.length]
+        );
+        const leafPivot = new THREE.Group();
+        leafPivot.position.set(Math.cos(angle) * 0.2, TIE_Y + 0.05, Math.sin(angle) * 0.2);
+        leafPivot.rotation.y = -angle + Math.PI / 2;
+        leafPivot.rotation.x = isOuter ? 0.34 : 0.2;
+
+        const mesh = new THREE.Mesh(geo, leafMat);
+        leafPivot.add(mesh);
+        bouquetGroup.add(leafPivot);
+
+        animatedLeaves.push({
+          pivot: leafPivot,
+          baseRotX: leafPivot.rotation.x,
+          phase: i * 0.65
+        });
+      }
+
+      // 7. Delicate 3D Baby's Breath Sprigs (tiny pearl blossoms)
+      const pearlGeo = new THREE.SphereGeometry(0.058, 8, 8);
+      const pearlMat = new THREE.MeshStandardMaterial({
+        color: 0xfff8fb,
+        emissive: 0xffd2e4,
+        emissiveIntensity: 0.42,
+        roughness: 0.35
+      });
+      const twigMat = new THREE.MeshStandardMaterial({ color: 0x629671, roughness: 0.6 });
+
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 12) * Math.PI * 2 + 0.3;
+        const r = 1.95 + (i % 2) * 0.38;
+        const tipX = Math.cos(angle) * r;
+        const tipZ = Math.sin(angle) * r;
+        const tipY = 2.15 + (i % 3) * 0.38;
+
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(Math.cos(angle) * 0.12, TIE_Y + 0.1, Math.sin(angle) * 0.12),
+          new THREE.Vector3(tipX * 0.55, 0.55, tipZ * 0.55),
+          new THREE.Vector3(tipX, tipY, tipZ)
+        ]);
+        bouquetGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.016, 5, false), twigMat));
+
+        // Little cluster of 5 blossoms at tip
+        for (let b = 0; b < 5; b++) {
+          const ba = (b / 5) * Math.PI * 2 + i;
+          const pearl = new THREE.Mesh(pearlGeo, pearlMat);
+          pearl.position.set(
+            tipX + Math.cos(ba) * 0.16,
+            tipY + (b % 2) * 0.14 - 0.05,
+            tipZ + Math.sin(ba) * 0.16
+          );
+          pearl.scale.setScalar(0.75 + (b % 3) * 0.22);
+          bouquetGroup.add(pearl);
+        }
+      }
+
+      // 8. Sculpted 3D Pleated Florist Wrapping Paper & Blush Tissue Collar
+      function createWrapSheetGeo(topW, botW, height, flare, waveAmp) {
+        const segU = 18;
+        const segV = 14;
+        const geo = new THREE.BufferGeometry();
+        const pos = [];
+        const idx = [];
+        for (let iv = 0; iv <= segV; iv++) {
+          const v = iv / segV;
+          const y = v * height;
+          const halfW = THREE.MathUtils.lerp(botW, topW, Math.pow(v, 0.85));
+          const radius = THREE.MathUtils.lerp(0.42, flare, Math.pow(v, 0.92));
+
+          for (let iu = 0; iu <= segU; iu++) {
+            const s = (iu / segU - 0.5) * 2; // -1..1
+            const ang = s * halfW;
+            const ripple = Math.sin(s * Math.PI * 3.0) * waveAmp * v;
+            const r = radius + ripple;
+            const x = Math.sin(ang) * r;
+            const z = Math.cos(ang) * r;
+            // Curved scallop top edge
+            const yTop = y + Math.cos(s * Math.PI * 0.5) * 0.35 * v;
+            pos.push(x, yTop, z);
+          }
+        }
+        const stride = segU + 1;
+        for (let iv = 0; iv < segV; iv++) {
+          for (let iu = 0; iu < segU; iu++) {
+            const a = iv * stride + iu;
+            const b = a + 1;
+            const c = a + stride;
+            const d = c + 1;
+            idx.push(a, b, d, a, d, c);
+          }
+        }
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        geo.setIndex(idx);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      const paperOuterMat = new THREE.MeshStandardMaterial({
+        color: 0xf7e7dc,
+        roughness: 0.72,
+        metalness: 0.04,
+        side: THREE.DoubleSide
+      });
+      const paperBlushMat = new THREE.MeshStandardMaterial({
+        color: 0xffd0e0,
+        roughness: 0.65,
+        metalness: 0.05,
+        emissive: 0x3b1222,
+        emissiveIntensity: 0.12,
+        side: THREE.DoubleSide
+      });
+
+      const wrapGroup = new THREE.Group();
+      wrapGroup.position.y = TIE_Y;
+      bouquetGroup.add(wrapGroup);
+
+      // 5 overlapping outer parchment wrap sheets fanning around the bouquet
+      const outerWrapGeo = createWrapSheetGeo(1.05, 0.62, 3.65, 2.55, 0.09);
+      for (let i = 0; i < 5; i++) {
+        const sheet = new THREE.Mesh(outerWrapGeo, paperOuterMat);
+        sheet.rotation.y = (i / 5) * Math.PI * 2 + 0.35;
+        sheet.position.y = -0.15;
+        // Back sheets stand taller like a luxury florist bouquet
+        const isBack = Math.cos(sheet.rotation.y) < 0.2;
+        sheet.scale.set(1, isBack ? 1.15 : 0.74, 1);
+        wrapGroup.add(sheet);
+      }
+
+      // Soft pink tissue paper inner collar
+      const tissueGeo = createWrapSheetGeo(1.18, 0.55, 3.05, 2.28, 0.12);
+      for (let i = 0; i < 4; i++) {
+        const tissue = new THREE.Mesh(tissueGeo, paperBlushMat);
+        tissue.rotation.y = (i / 4) * Math.PI * 2 + 0.78;
+        tissue.position.y = -0.1;
+        tissue.scale.set(0.95, i % 2 === 0 ? 1.05 : 0.78, 0.95);
+        wrapGroup.add(tissue);
+      }
+
+      // Lower flared paper skirt beneath the ribbon tie
+      const skirtGeo = new THREE.CylinderGeometry(0.45, 0.98, 1.38, 28, 4, true);
+      const skirtPos = skirtGeo.attributes.position;
+      for (let i = 0; i < skirtPos.count; i++) {
+        const vx = skirtPos.getX(i);
+        const vy = skirtPos.getY(i);
+        const vz = skirtPos.getZ(i);
+        const ang = Math.atan2(vz, vx);
+        const pleat = 1 + Math.sin(ang * 7) * 0.06 * (0.5 - vy / 1.38);
+        skirtPos.setXYZ(i, vx * pleat, vy, vz * pleat);
+      }
+      skirtGeo.computeVertexNormals();
+      const skirtMesh = new THREE.Mesh(skirtGeo, paperOuterMat);
+      skirtMesh.position.y = -0.72;
+      wrapGroup.add(skirtMesh);
+
+      // 9. Sculpted 3D Silk Satin Ribbon & Bow
+      const ribbonMat = new THREE.MeshStandardMaterial({
+        color: 0xe6457d,
+        roughness: 0.24,
+        metalness: 0.18,
+        emissive: 0x5c0f2b,
+        emissiveIntensity: 0.25,
+        side: THREE.DoubleSide
+      });
+
+      const ribbonGroup = new THREE.Group();
+      ribbonGroup.position.y = TIE_Y - 0.02;
+      bouquetGroup.add(ribbonGroup);
+
+      // Satin waist band
+      const bandMesh = new THREE.Mesh(new THREE.TorusGeometry(0.49, 0.11, 14, 36), ribbonMat);
+      bandMesh.rotation.x = Math.PI / 2;
+      bandMesh.scale.set(1, 1, 1.55);
+      ribbonGroup.add(bandMesh);
+
+      // Center sculpted knot
+      const knotMesh = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 14), ribbonMat);
+      knotMesh.position.set(0, 0, 0.56);
+      knotMesh.scale.set(1.15, 0.92, 0.85);
+      ribbonGroup.add(knotMesh);
+
+      // Left & Right 3D Satin Bow Loops
+      [-1, 1].forEach((dir) => {
+        const loopCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0, 0.55),
+          new THREE.Vector3(dir * 0.48, 0.34, 0.68),
+          new THREE.Vector3(dir * 0.88, 0.12, 0.52),
+          new THREE.Vector3(dir * 0.68, -0.24, 0.44),
+          new THREE.Vector3(0, -0.04, 0.54)
+        ]);
+        const loopGeo = new THREE.TubeGeometry(loopCurve, 28, 0.11, 10, false);
+        loopGeo.scale(1, 1.15, 0.58);
+        ribbonGroup.add(new THREE.Mesh(loopGeo, ribbonMat));
+
+        // Flowing curved ribbon tail
+        const tailCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(dir * 0.06, -0.06, 0.54),
+          new THREE.Vector3(dir * 0.34, -0.58, 0.72),
+          new THREE.Vector3(dir * 0.54, -1.25, 0.62),
+          new THREE.Vector3(dir * 0.72, -1.85, 0.78)
+        ]);
+        const tailGeo = new THREE.TubeGeometry(tailCurve, 24, 0.085, 8, false);
+        tailGeo.scale(1, 1, 0.32);
+        ribbonGroup.add(new THREE.Mesh(tailGeo, ribbonMat));
+      });
+
+      // 10. Dreamy Floating Bokeh Orbs & Starlight Dust
+      const bokehCount = 130;
+      const bokehGeo = new THREE.BufferGeometry();
+      const bokehPos = new Float32Array(bokehCount * 3);
+      const bokehScale = new Float32Array(bokehCount);
+      const bokehSeed = new Float32Array(bokehCount);
+      for (let i = 0; i < bokehCount; i++) {
+        const rad = 3.2 + Math.random() * 14.0;
+        const ang = Math.random() * Math.PI * 2;
+        bokehPos[i * 3] = Math.cos(ang) * rad;
+        bokehPos[i * 3 + 1] = (Math.random() - 0.42) * 14.0;
+        bokehPos[i * 3 + 2] = Math.sin(ang) * rad - 2.0;
+        bokehScale[i] = 0.6 + Math.random() * 2.4;
+        bokehSeed[i] = Math.random() * 100.0;
+      }
+      bokehGeo.setAttribute("position", new THREE.BufferAttribute(bokehPos, 3));
+      bokehGeo.setAttribute("aScale", new THREE.BufferAttribute(bokehScale, 1));
+      bokehGeo.setAttribute("aSeed", new THREE.BufferAttribute(bokehSeed, 1));
+
+      const bokehUniforms = {
+        uTime: { value: 0 },
+        uColorA: { value: THEMES[0].bokehA.clone() },
+        uColorB: { value: THEMES[0].bokehB.clone() },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+      };
+
+      const bokehMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: bokehUniforms,
+        vertexShader: `
+          attribute float aScale;
+          attribute float aSeed;
+          uniform float uTime;
+          uniform float uPixelRatio;
+          varying float vSeed;
+          varying float vAlpha;
+          void main() {
+            vSeed = aSeed;
+            vec3 p = position;
+            p.y += mod(uTime * (0.18 + fract(aSeed) * 0.2) + aSeed, 14.0) - 7.0;
+            p.x += sin(uTime * 0.45 + aSeed) * 0.45;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            gl_Position = projectionMatrix * mv;
+            float twinkle = 0.45 + 0.55 * sin(uTime * 2.0 + aSeed * 3.1);
+            vAlpha = twinkle * 0.72;
+            gl_PointSize = aScale * 44.0 * uPixelRatio * (1.0 / max(1.0, -mv.z));
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColorA;
+          uniform vec3 uColorB;
+          varying float vSeed;
+          varying float vAlpha;
+          void main() {
+            float d = length(gl_PointCoord - 0.5);
+            if (d > 0.5) discard;
+            float glow = pow(1.0 - d * 2.0, 2.1);
+            vec3 col = mix(uColorA, uColorB, fract(vSeed * 1.37));
+            gl_FragColor = vec4(col, glow * vAlpha);
+          }
+        `
+      });
+      const bokehPoints = new THREE.Points(bokehGeo, bokehMat);
+      scene.add(bokehPoints);
+
+      // 11. 3D Falling & Swirling Tulip Petals
+      const fallingPetals = [];
+      const fallingGroup = new THREE.Group();
+      scene.add(fallingGroup);
+
+      function spawn3DPetal(burst = false) {
+        const palIdx = Math.floor(Math.random() * PALETTES.length);
+        const mesh = new THREE.Mesh(petalGeos[palIdx], petalMats[palIdx]);
+        const s = 0.24 + Math.random() * 0.22;
+        mesh.scale.set(s, s, s);
+
+        if (burst) {
+          const ang = Math.random() * Math.PI * 2;
+          const r = 0.4 + Math.random() * 1.9;
+          mesh.position.set(Math.cos(ang) * r, 1.2 + Math.random() * 2.1, Math.sin(ang) * r);
+        } else {
+          mesh.position.set((Math.random() - 0.5) * 11, 3.8 + Math.random() * 4.5, (Math.random() - 0.5) * 9);
+        }
+
+        mesh.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+        fallingGroup.add(mesh);
+
+        fallingPetals.push({
+          mesh,
+          vx: burst ? (Math.random() - 0.5) * 0.08 : (Math.random() - 0.35) * 0.015,
+          vy: burst ? 0.04 + Math.random() * 0.055 : -(0.012 + Math.random() * 0.018),
+          vz: burst ? (Math.random() - 0.5) * 0.08 : (Math.random() - 0.5) * 0.015,
+          rx: (Math.random() - 0.5) * 0.04,
+          ry: (Math.random() - 0.5) * 0.05,
+          rz: (Math.random() - 0.5) * 0.04,
+          phase: Math.random() * Math.PI * 2,
+          isBurst: burst
+        });
+      }
+
+      for (let i = 0; i < 24; i++) {
+        spawn3DPetal(false);
+        fallingPetals[i].mesh.position.y = (Math.random() - 0.45) * 8.5;
+      }
+
+      function triggerPetalBurst(count = 20) {
+        state.rustle = Math.min(1.0, state.rustle + 0.85);
+        for (let i = 0; i < count; i++) {
+          if (fallingPetals.length < 75) {
+            spawn3DPetal(true);
+          }
+        }
+      }
+
+      function applyTheme(idx) {
+        const t = THEMES[idx];
+        document.body.setAttribute("data-theme", t.id);
+        themeBtn.textContent = `Mood: ${t.label}`;
+        skyUniforms.uTop.value.copy(t.topColor);
+        skyUniforms.uMid.value.copy(t.midColor);
+        skyUniforms.uHorizon.value.copy(t.horizonColor);
+        skyUniforms.uBottom.value.copy(t.bottomColor);
+
+        keyLight.color.setHex(t.keyColor);
+        keyLight.intensity = t.keyIntensity;
+        rimLight.color.setHex(t.rimColor);
+        rimLight.intensity = t.rimIntensity;
+        fillLight.color.setHex(t.fillColor);
+        fillLight.intensity = t.fillIntensity;
+        hemiLight.color.setHex(t.hemiSky);
+        hemiLight.groundColor.setHex(t.hemiGround);
+
+        bokehUniforms.uColorA.value.copy(t.bokehA);
+        bokehUniforms.uColorB.value.copy(t.bokehB);
+        scene.fog.color.setHex(t.fogColor);
+      }
+
+      // Controls & Interaction
+      bloomSlider.addEventListener("input", (e) => {
+        state.bloom = Number(e.target.value) / 100;
+      });
+
+      breezeSlider.addEventListener("input", (e) => {
+        state.breeze = Number(e.target.value) / 100;
+      });
+
+      spinBtn.addEventListener("click", () => {
+        state.autoSpin = !state.autoSpin;
+        spinBtn.textContent = `Spin: ${state.autoSpin ? "On" : "Off"}`;
+      });
+
+      themeBtn.addEventListener("click", () => {
+        state.themeIndex = (state.themeIndex + 1) % THEMES.length;
+        applyTheme(state.themeIndex);
+      });
+
+      petalBtn.addEventListener("click", () => {
+        triggerPetalBurst(24);
+      });
+
+      saveBtn.addEventListener("click", () => {
+        try {
+          renderer.render(scene, camera);
+          const link = document.createElement("a");
+          link.download = "pink-tulip-bouquet-3d.png";
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+          showToast("Saved 3D bouquet as PNG");
+        } catch (err) {
+          showToast("Could not export PNG");
+        }
+      });
+
+      // Smooth Drag-to-Orbit & Tap-to-Burst
+      canvas.addEventListener("pointerdown", (e) => {
+        state.dragging = true;
+        state.pointerMoved = false;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!state.dragging) return;
+        const dx = e.clientX - state.lastX;
+        const dy = e.clientY - state.lastY;
+        if (Math.hypot(dx, dy) > 3) state.pointerMoved = true;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+
+        state.targetYaw -= dx * 0.0075;
+        state.targetPitch = THREE.MathUtils.clamp(state.targetPitch + dy * 0.006, -0.32, 0.88);
+      });
+
+      canvas.addEventListener("pointerup", (e) => {
+        state.dragging = false;
+        if (!state.pointerMoved) {
+          triggerPetalBurst(18);
+        }
+        try {
+          canvas.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+      });
+
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        state.targetDistance = THREE.MathUtils.clamp(state.targetDistance + e.deltaY * 0.006, 7.2, 16.5);
+      }, { passive: false });
+
+      function onResize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        camera.aspect = w / h;
+        // Pull camera slightly back on narrow portrait viewports so the full bouquet fits cleanly
+        const portraitFactor = w < h ? Math.min(1.42, (h / w) * 0.82) : 1.0;
+        if (!state.dragging) {
+          state.targetDistance = 11.4 * portraitFactor;
+        }
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(w, h);
+        bokehUniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
+      }
+
+      window.addEventListener("resize", onResize);
+
+      let rafId = null;
+      let lastTs = 0;
+      const swayQuat = new THREE.Quaternion();
+      const swayEuler = new THREE.Euler();
+
+      function animate(ts) {
+        const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0.016;
+        lastTs = ts;
+        state.time += dt;
+        state.rustle *= Math.pow(0.08, dt);
+        if (state.rustle < 0.002) state.rustle = 0;
+
+        skyUniforms.uTime.value = state.time;
+        bokehUniforms.uTime.value = state.time;
+        auraRingMat.uniforms.uTime.value = state.time;
+
+        // Gentle automatic orbit when enabled and not dragging
+        if (state.autoSpin && !state.dragging) {
+          state.targetYaw += dt * 0.24;
+        }
+
+        state.yaw += (state.targetYaw - state.yaw) * Math.min(1, dt * 7);
+        state.pitch += (state.targetPitch - state.pitch) * Math.min(1, dt * 7);
+        state.distance += (state.targetDistance - state.distance) * Math.min(1, dt * 7);
+
+        // Position camera around bouquet center
+        const lookY = 0.25;
+        camera.position.set(
+          Math.sin(state.yaw) * Math.cos(state.pitch) * state.distance,
+          lookY + Math.sin(state.pitch) * state.distance,
+          Math.cos(state.yaw) * Math.cos(state.pitch) * state.distance
+        );
+        camera.lookAt(0, lookY, 0);
+
+        // Gentle floating levitation of the bouquet
+        bouquetGroup.position.y = -0.35 + Math.sin(state.time * 1.15) * 0.09;
+
+        // Animate each 3D tulip bloom openness & breeze sway
+        const breezeAmp = 0.018 + state.breeze * 0.068;
+        const rustleAmp = state.rustle * 0.14;
+
+        for (let i = 0; i < animatedTulips.length; i++) {
+          const t = animatedTulips[i];
+          const open = THREE.MathUtils.clamp(state.bloom + t.openBias, 0.05, 1.0);
+          const swayX = (Math.sin(state.time * 1.5 + t.phase) * breezeAmp + Math.sin(state.time * 11 + t.phase) * rustleAmp) * t.swayScale;
+          const swayZ = (Math.cos(state.time * 1.25 + t.phase * 1.3) * breezeAmp + Math.cos(state.time * 10 + t.phase) * rustleAmp) * t.swayScale;
+
+          swayEuler.set(swayX, 0, swayZ);
+          swayQuat.setFromEuler(swayEuler);
+          t.headGroup.quaternion.copy(t.baseQuat).multiply(swayQuat);
+
+          for (let j = 0; j < t.petals.length; j++) {
+            const p = t.petals[j];
+            // Inner petals open slightly less than outer cupping petals
+            const baseTilt = p.ring === 0 ? -0.14 : -0.02;
+            const spread = p.ring === 0 ? 0.34 : 0.56;
+            p.mesh.rotation.x = baseTilt + open * spread;
+          }
+        }
+
+        // Subtle leaf sway
+        for (let i = 0; i < animatedLeaves.length; i++) {
+          const lf = animatedLeaves[i];
+          lf.pivot.rotation.x = lf.baseRotX + Math.sin(state.time * 1.4 + lf.phase) * breezeAmp * 0.8 + Math.sin(state.time * 10 + lf.phase) * rustleAmp * 0.5;
+        }
+
+        // Update 3D drifting petals
+        for (let i = fallingPetals.length - 1; i >= 0; i--) {
+          const fp = fallingPetals[i];
+          fp.vy = Math.max(fp.vy - 0.0012, -(0.015 + state.breeze * 0.012));
+          fp.vx += (Math.sin(state.time * 1.2 + fp.phase) * 0.0008 + state.breeze * 0.0005);
+          fp.vx *= 0.99;
+          fp.vz *= 0.99;
+
+          fp.mesh.position.x += fp.vx;
+          fp.mesh.position.y += fp.vy;
+          fp.mesh.position.z += fp.vz;
+          fp.mesh.rotation.x += fp.rx;
+          fp.mesh.rotation.y += fp.ry;
+          fp.mesh.rotation.z += fp.rz;
+
+          if (fp.mesh.position.y < -4.5) {
+            if (fp.isBurst && fallingPetals.length > 26) {
+              fallingGroup.remove(fp.mesh);
+              fallingPetals.splice(i, 1);
+            } else {
+              fp.mesh.position.set((Math.random() - 0.5) * 11, 5.2 + Math.random() * 2.0, (Math.random() - 0.5) * 9);
+              fp.vx = (Math.random() - 0.35) * 0.015;
+              fp.vy = -(0.012 + Math.random() * 0.018);
+              fp.vz = (Math.random() - 0.5) * 0.015;
+            }
+          }
+        }
+
+        // Subtle heartbeat pulse on warm bouquet center light
+        heartLight.intensity = 0.85 + Math.sin(state.time * 2.0) * 0.16;
+
+        renderer.render(scene, camera);
+        rafId = requestAnimationFrame(animate);
+      }
+
+      window.addEventListener("load", () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        onResize();
+        applyTheme(0);
+        renderer.render(scene, camera);
+        rafId = requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>
